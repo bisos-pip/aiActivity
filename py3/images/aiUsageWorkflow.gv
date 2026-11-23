@@ -10,6 +10,11 @@ digraph {
 	lyr_loop5 [label="" fontcolor=gray30 fontsize=11 shape=plaintext]
 	lyr_end [label="Session end" fontcolor=gray30 fontsize=11 shape=plaintext]
 	lyr_close [label="" fontcolor=gray30 fontsize=11 shape=plaintext]
+	lyr_skills [label="" fontcolor=gray30 fontsize=11 shape=plaintext]
+	lyr_commit [label="" fontcolor=gray30 fontsize=11 shape=plaintext]
+	lyr_pull [label="" fontcolor=gray30 fontsize=11 shape=plaintext]
+	lyr_next [label="Next host
+(the work continues)" fontcolor=gray30 fontsize=11 shape=plaintext]
 	lyr_start -> lyr_loop1 [style=invis]
 	lyr_loop1 -> lyr_loop2 [style=invis]
 	lyr_loop2 -> lyr_loop3 [style=invis]
@@ -17,6 +22,10 @@ digraph {
 	lyr_loop4 -> lyr_loop5 [style=invis]
 	lyr_loop5 -> lyr_end [style=invis]
 	lyr_end -> lyr_close [style=invis]
+	lyr_close -> lyr_skills [style=invis]
+	lyr_skills -> lyr_commit [style=invis]
+	lyr_commit -> lyr_pull [style=invis]
+	lyr_pull -> lyr_next [style=invis]
 	{
 		rank=same
 		lyr_start
@@ -73,6 +82,29 @@ digraph {
 		lyr_close
 		sessionVerify [label="/bx-session-verify" fillcolor=lightskyblue group=spine shape=rectangle style=filled]
 	}
+	{
+		rank=same
+		lyr_skills
+		skillsImprove [label="/bx-skills-improve" fillcolor=lightpink group=spine shape=rectangle style="filled,dashed"]
+	}
+	{
+		rank=same
+		lyr_commit
+		commitWalk [label="/bx-git-commit-walk" fillcolor=lightskyblue group=spine shape=rectangle style=filled]
+	}
+	{
+		rank=same
+		lyr_pull
+		subjOutputsPull [label="AI-Outputs.org
+(pull list)" fillcolor=gainsboro fontsize=11 shape=note style=filled]
+		pullListAdd [label="/bx-git-pull-list-add" fillcolor=lightpink group=spine shape=rectangle style=filled]
+	}
+	{
+		rank=same
+		lyr_next
+		newResumeConfirm [label="/bx-newResume-confirm
+(after /bx-session-start)" fillcolor=lightskyblue group=spine shape=rectangle style=filled]
+	}
 	subjContent -> subjGit [label=" you: git add, 
  git commit -t " arrowhead=normal color=black fontsize=9 penwidth=1.6 style=dashed]
 	subjGit -> subjWorkPlan [style=invis]
@@ -86,6 +118,8 @@ digraph {
 	lyr_loop4 -> loopVia4 [style=invis]
 	loopVia4 -> subjOutputs [style=invis]
 	subjOutputs -> aiOutputs [style=invis]
+	lyr_pull -> subjOutputsPull [style=invis]
+	subjOutputsPull -> pullListAdd [style=invis]
 	subjDevStatus -> archive [style=invis]
 	aiOutputs -> subjOutputs [label=" capture " arrowhead=normal color=crimson constraint=false fontcolor=crimson fontsize=9 penwidth=1.6]
 	done -> subjWorkPlan [arrowhead=normal color=crimson penwidth=1.6]
@@ -98,12 +132,18 @@ digraph {
 	aiOutputs -> done
 	done -> updateStatus [label="  end of session  " fontsize=10]
 	updateStatus -> sessionVerify [label="  before closing  " fontsize=10]
+	sessionVerify -> skillsImprove
+	skillsImprove -> commitWalk
+	commitWalk -> pullListAdd [label="  pushed  " fontsize=10]
+	pullListAdd -> subjOutputsPull [label=" pull list " arrowhead=normal color=crimson constraint=false fontcolor=crimson fontsize=9 penwidth=1.6]
+	pullListAdd -> newResumeConfirm [label="  on the next host  " fontsize=10]
+	subjOutputsPull -> newResumeConfirm [label=" reads " color=darkgreen fontcolor=darkgreen fontsize=9 penwidth=1.6 style=dotted]
 	importArchive -> loopVia2 [color=darkgreen dir=back penwidth=1.6]
 	loopVia2 -> loopVia3 [color=darkgreen dir=none penwidth=1.6]
 	loopVia3 -> loopVia4 [label="  next TODO  " color=darkgreen dir=none fontcolor=darkgreen fontsize=10 penwidth=1.6]
 	loopVia4 -> done [color=darkgreen dir=none penwidth=1.6]
 	confirmRoot -> confirmHere [label=" then " arrowhead=none fontsize=10 style=dotted]
 	importArchive -> statusRead [label=" and/or " arrowhead=none fontsize=10 style=dotted]
-	legend [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4"><TR><TD BGCOLOR="lightskyblue">read</TD><TD BGCOLOR="lightpink">write</TD><TD BGCOLOR="plum">read-write</TD><TD>solid border = always</TD><TD STYLE="dashed">dashed border = perhaps</TD><TD><FONT COLOR="crimson">red arrow = Claude writes</FONT></TD><TD>dashed black arrow = you write</TD></TR><TR><TD COLSPAN="7">right of the main path = this repo;  left (grey) = outside this repo, shared across projects</TD></TR></TABLE>> fontsize=10 shape=plaintext]
-	sessionVerify -> legend [style=invis]
+	legend [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4"><TR><TD BGCOLOR="lightskyblue">read</TD><TD BGCOLOR="lightpink">write</TD><TD BGCOLOR="plum">read-write</TD><TD>solid border = always</TD><TD STYLE="dashed">dashed border = perhaps</TD><TD><FONT COLOR="crimson">red arrow = Claude writes</FONT></TD><TD>dashed black arrow = you write</TD></TR><TR><TD COLSPAN="4">right of the main path = this repo;  left (grey) = outside this repo, shared across projects</TD><TD COLSPAN="2">thin border = the same file as above</TD><TD><FONT COLOR="darkgreen">dotted green = read on the next host</FONT></TD></TR></TABLE>> fontsize=10 shape=plaintext]
+	newResumeConfirm -> legend [style=invis]
 }

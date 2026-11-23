@@ -15,23 +15,26 @@ which subject each step reads (R) and writes (W).
 
 * Read/Write Map
 
-| Step                              | Repo content | Repo git         | AI-WorkPlan.org (+ =_archive=) | AI-DevStatus.org | AI-Outputs.org |
-|-----------------------------------+--------------+------------------+--------------------------------+------------------+----------------|
-| =/bx-session-start=               |              |                  | R                              | R                |                |
-| =/bx-activity-reach=              |              |                  | R                              | R                |                |
-| =/bx-archive-read=                |              |                  | R (=_archive=)                 |                  |                |
-| =/bx-status-read=                 |              |                  | R                              | R                |                |
-| =/bx-todo-do <anchor>= (the work) | RW           |                  | RW (its Results)               |                  |                |
-| /You:/ =git add=, =git commit=    | R            | W                |                                |                  |                |
-| =/bx-git-uncommitted-list=        |              | R (session's)    |                                |                  |                |
-| =/bx-git-commit-walk=             |              | R (session's)    |                                |                  |                |
-| =/bx-git-commit-msg=              | R (staged)   | W (message only) |                                |                  |                |
-| =/bx-ai-outputs= (index)          |              |                  |                                |                  | R              |
-| =/bx-ai-outputs= (capture)        |              |                  |                                |                  | W              |
-| =/bx-todo-done <anchor>=          |              |                  | W                              |                  |                |
-| =/bx-status-update=               |              |                  | R                              | W                |                |
-| =/bx-archive-update=              |              |                  | RW (+ W =_archive=)            |                  |                |
-| =/bx-session-verify=              | R (+ README) | R (session's)    | R                              | R                |                |
+| Step                                | Repo content | Repo git         | AI-WorkPlan.org (+ =_archive=) | AI-DevStatus.org | AI-Outputs.org |
+|-------------------------------------+--------------+------------------+--------------------------------+------------------+----------------|
+| =/bx-session-start=                 |              |                  | R                              | R                |                |
+| =/bx-activity-reach=                |              |                  | R                              | R                |                |
+| =/bx-archive-read=                  |              |                  | R (=_archive=)                 |                  |                |
+| =/bx-status-read=                   |              |                  | R                              | R                |                |
+| =/bx-todo-do <anchor>= (the work)   | RW           |                  | RW (its Results)               |                  |                |
+| /You:/ =git add=, =git commit=      | R            | W                |                                |                  |                |
+| =/bx-git-uncommitted-list=          |              | R (session's)    |                                |                  |                |
+| =/bx-git-commit-walk=               |              | R (session's)    |                                |                  |                |
+| =/bx-git-commit-msg=                | R (staged)   | W (message only) |                                |                  |                |
+| =/bx-ai-outputs= (index)            |              |                  |                                |                  | R              |
+| =/bx-ai-outputs= (capture)          |              |                  |                                |                  | W              |
+| =/bx-todo-done <anchor>=            |              |                  | W                              |                  |                |
+| =/bx-status-update=                 |              |                  | R                              | W                |                |
+| =/bx-archive-update=                |              |                  | RW (+ W =_archive=)            |                  |                |
+| =/bx-session-verify=                | R (+ README) | R (session's)    | R                              | R                |                |
+| =/bx-skills-improve= (W: skills)    |              |                  |                                |                  |                |
+| =/bx-git-pull-list-add=             |              | R (pushed?)      |                                |                  | W (pull list)  |
+| =/bx-newResume-confirm= (next host) |              | R (pulled repos) | R                              | R                | R (pull list)  |
 
 * Reading the Map
 
@@ -51,16 +54,24 @@ which subject each step reads (R) and writes (W).
   the work loop, picking up your edits. =/bx-todo-done= and =/bx-status-update=
   write what the session learned back to files, so the next session can
   start cold. =/bx-session-verify= checks, before you close, that they did.
+- *Close, then the next host.* Close runs in an order: =/bx-session-verify= and
+  =/bx-skills-improve= first (they may change files; skills-improve writes skills and
+  commands in the templates trees, outside this repo), then =/bx-git-commit-walk=, then
+  =/bx-git-pull-list-add=, which needs the commits pushed and writes a pull list into
+  =AI-Outputs.org=. On the next host a new session (=/bx-session-start=) runs
+  =/bx-newResume-confirm=, which reads that list: the cycle across machines.
 - *Column headings are the subjects as files.* The confirm commands
   actually read the whole =CLAUDE.md= import chain; only the two
   per-project files that change are shown.
 
 * Fill Colours in the Figure
 
-| Fill   | Meaning                                                  | Steps                                                                                     |
-|--------+----------------------------------------------------------+-------------------------------------------------------------------------------------------|
-| blue   | read: loads into the session, changes no files           | =/bx-session-start=, =/bx-activity-reach=, =/bx-archive-read=, =/bx-status-read=, =/bx-session-verify= |
-| pink   | write: records session knowledge into files              | =/bx-todo-done=, =/bx-status-update=                                                      |
-| purple | read-write                                               | =/bx-todo-do= (the work), =/bx-git-commit-msg=, =/bx-ai-outputs=, =/bx-archive-update=                                   |
+| Fill   | Meaning                                        | Steps                                                                                                                                                  |
+|--------+------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------|
+| blue   | read: loads into the session, changes no files | =/bx-session-start=, =/bx-activity-reach=, =/bx-archive-read=, =/bx-status-read=, =/bx-session-verify=, =/bx-git-commit-walk=, =/bx-newResume-confirm= |
+| pink   | write: records session knowledge into files    | =/bx-todo-done=, =/bx-status-update=, =/bx-skills-improve=, =/bx-git-pull-list-add=                                                                    |
+| purple | read-write                                     | =/bx-todo-do= (the work), =/bx-git-commit-msg=, =/bx-ai-outputs=, =/bx-archive-update=                                                                 |
 
-Solid border = always; dashed border = perhaps.
+Solid border = always; dashed border = perhaps. A thin border marks a file drawn a second
+time, on its writer's rank (=AI-Outputs.org=, for the pull list); the dotted green arrow is
+the next host reading it.

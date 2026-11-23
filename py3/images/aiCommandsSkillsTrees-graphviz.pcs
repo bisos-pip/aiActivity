@@ -157,6 +157,11 @@ def aiGeneralTree(
         ('/bx-archive-update', 'mother', 'cmnd'),
         ('/bx-skills-improve', 'mother', 'cmnd'),
         ('/bx-session-verify', 'mother', 'cmnd'),
+        ('/bx-git-pull-list-add', 'mother', 'cmnd'),
+    ])
+    # The other half of the pull list: on the host where the work continues.
+    _subtree(d, 'commands', 'cmdNext', 'next host', [
+        ('/bx-newResume-confirm', 'mother', 'cmnd'),
     ])
     _subtree(d, 'commands', 'cmdSetup', 'setup', [
         ('/bx-initiate', 'mother', 'cmnd'),

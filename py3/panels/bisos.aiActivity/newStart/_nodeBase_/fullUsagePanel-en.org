@@ -107,6 +107,23 @@ Done: after starting Blee and =code=, =session-start= in the driver is the one s
 =partner-init= once per Blee start). Left: =session-start= could offer =b:vscode/init= when this
 Emacs is not the partner yet.
 ** -B|
+####+BEGIN: blee:bxPanel:foldingSection :outLevel 1 :title "Continuing Elsewhere: newResume" :anchor "newResume" :extraInfo "after Close, on the next host"
+* [[elisp:(show-all)][(>]]  _[[elisp:(blee:menu-sel:outline:popupMenu)][±]]_  _[[elisp:(blee:menu-sel:navigation:popupMenu)][Ξ]]_       [[elisp:(outline-show-subtree+toggle)][| *Continuing Elsewhere: newResume:* |]] <<newResume>> after Close, on the next host  [[elisp:(org-shifttab)][<)]] E|
+####+END
+** +
+newStart is a machine you start on from scratch; newResume is a machine where work that closed
+elsewhere continues (blee/vscode-claude 7.5). The driver's last row, after Close:
+1. *On the host you leave*, Close ends with =git-pull-list-add=: the repos this session committed
+   and pushed, written into =AI-Outputs.org= as a "Pull on other hosts" entry.
+2. *On the next host*, start the session as above (=session-start=), then, in the driver's
+   =newResume= row: =outputs-pull= (pulls =blee-binders/evolution=, which holds the pull lists),
+   =pull-list= (opens the latest entry still to pull; its "All of them" pulls the repos; mark it
+   DONE once pulled), =pipPkgsStatus= (which packages need a reinstall into dev-bisos3 or a PyPI
+   release).
+3. *=newResume-confirm=*: Claude checks that each listed repo arrived at its commit, and says what
+   needs a reinstall, a release (yours: =bisos-pip-release=) or a CBM rebuild. It recommends; you act.
+The new session has nothing to do with the one that closed: only the work continues.
+** -B|
 ####+BEGIN: blee:bxPanel:separator :outLevel 1
 * /[[elisp:(beginning-of-buffer)][|^]] [[elisp:(blee:menu-sel:navigation:popupMenu)][==]] [[elisp:(delete-other-windows)][|1]]/
 ####+END

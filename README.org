@@ -891,6 +891,10 @@ typical session:
 2. *Work loop*, once per TODO: work on the TODO, commit, capture findings,
    mark it done.
 3. *Session end*: update the status, perhaps archive.
+4. *Close*, in its order: verify, improve the skills, the commit walk, and a pull list for the
+   other hosts (=/bx-git-pull-list-add=, into =AI-Outputs.org=).
+5. *Next host*: where the work continues, a new session reads that pull list
+   (=/bx-newResume-confirm=): what arrived, what needs a reinstall, a release, a CBM rebuild.
 
 The column on the right shows what each step writes.
 
@@ -910,23 +914,26 @@ step reads (R) and writes (W).
 
 # Copied from py3/images/aiUsageWorkflow.org (the source, next to the figure, in this repo).
 # Re-paste when that file changes.
-| Step                              | Repo content | Repo git         | AI-WorkPlan.org (+ =_archive=) | AI-DevStatus.org | AI-Outputs.org |
-|-----------------------------------+--------------+------------------+--------------------------------+------------------+----------------|
-| =/bx-session-start=               |              |                  | R                              | R                |                |
-| =/bx-activity-reach=              |              |                  | R                              | R                |                |
-| =/bx-archive-read=                |              |                  | R (=_archive=)                 |                  |                |
-| =/bx-status-read=                 |              |                  | R                              | R                |                |
-| =/bx-todo-do <anchor>= (the work) | RW           |                  | RW (its Results)               |                  |                |
-| /You:/ =git add=, =git commit=    | R            | W                |                                |                  |                |
-| =/bx-git-uncommitted-list=        |              | R (session's)    |                                |                  |                |
-| =/bx-git-commit-walk=             |              | R (session's)    |                                |                  |                |
-| =/bx-git-commit-msg=              | R (staged)   | W (message only) |                                |                  |                |
-| =/bx-ai-outputs= (index)          |              |                  |                                |                  | R              |
-| =/bx-ai-outputs= (capture)        |              |                  |                                |                  | W              |
-| =/bx-todo-done <anchor>=          |              |                  | W                              |                  |                |
-| =/bx-status-update=               |              |                  | R                              | W                |                |
-| =/bx-archive-update=              |              |                  | RW (+ W =_archive=)            |                  |                |
-| =/bx-session-verify=              | R (+ README) | R (session's)    | R                              | R                |                |
+| Step                                | Repo content | Repo git         | AI-WorkPlan.org (+ =_archive=) | AI-DevStatus.org | AI-Outputs.org |
+|-------------------------------------+--------------+------------------+--------------------------------+------------------+----------------|
+| =/bx-session-start=                 |              |                  | R                              | R                |                |
+| =/bx-activity-reach=                |              |                  | R                              | R                |                |
+| =/bx-archive-read=                  |              |                  | R (=_archive=)                 |                  |                |
+| =/bx-status-read=                   |              |                  | R                              | R                |                |
+| =/bx-todo-do <anchor>= (the work)   | RW           |                  | RW (its Results)               |                  |                |
+| /You:/ =git add=, =git commit=      | R            | W                |                                |                  |                |
+| =/bx-git-uncommitted-list=          |              | R (session's)    |                                |                  |                |
+| =/bx-git-commit-walk=               |              | R (session's)    |                                |                  |                |
+| =/bx-git-commit-msg=                | R (staged)   | W (message only) |                                |                  |                |
+| =/bx-ai-outputs= (index)            |              |                  |                                |                  | R              |
+| =/bx-ai-outputs= (capture)          |              |                  |                                |                  | W              |
+| =/bx-todo-done <anchor>=            |              |                  | W                              |                  |                |
+| =/bx-status-update=                 |              |                  | R                              | W                |                |
+| =/bx-archive-update=                |              |                  | RW (+ W =_archive=)            |                  |                |
+| =/bx-session-verify=                | R (+ README) | R (session's)    | R                              | R                |                |
+| =/bx-skills-improve= (W: skills)    |              |                  |                                |                  |                |
+| =/bx-git-pull-list-add=             |              | R (pushed?)      |                                |                  | W (pull list)  |
+| =/bx-newResume-confirm= (next host) |              | R (pulled repos) | R                              | R                | R (pull list)  |
 
 The start and reach commands actually read the whole =CLAUDE.md= import chain.
 The table shows only the per-project files that change.

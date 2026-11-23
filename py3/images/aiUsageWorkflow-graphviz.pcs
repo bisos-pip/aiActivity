@@ -39,7 +39,9 @@ namedGraphsList = [
        caption="Usage of an existing AI-Activity setup: the /bx-* slash "
                "commands in the order a typical session uses them --- "
                "confirm context at session start, a per-TODO work loop, "
-               "and housekeeping at session end. Fill shows what a command "
+               "housekeeping at session end, then Close in its order "
+               "(verify, skills, the commit walk, the pull list), and the next "
+               "host, where /bx-newResume-confirm reads that pull list. Fill shows what a command "
                "does to files: blue reads into the session, pink writes "
                "session knowledge to files, purple does both. Red arrows "
                "show which subject each command writes: repo content, "
@@ -64,7 +66,8 @@ def aiUsageWorkflow(
     """ #+begin_org
 ** [[elisp:(org-cycle)][| *DocStr | ]  Layered session workflow over an existing setup:
     session start --> per-TODO work loop --> session end, with the subject
-    each command writes on its right. Setup-shaping commands (/bx-initiate,
+    each command writes on its right; then Close, in its order, and the next host,
+    where /bx-newResume-confirm reads the pull list Close wrote. Setup-shaping commands (/bx-initiate,
     /bx-context-trim) are out of scope; they belong to the templates/setup figure.
     #+end_org """
 
@@ -108,13 +111,18 @@ def aiUsageWorkflow(
         ('lyr_loop5',   ''),
         ('lyr_end',     'Session end'),
         ('lyr_close',   ''),
+        ('lyr_skills',  ''),
+        ('lyr_commit',  ''),
+        ('lyr_pull',    ''),
+        ('lyr_next',    'Next host\n(the work continues)'),
     ]
     for name, label in layerLabels:
         d.node(name, label, shape='plaintext', fontsize='11', fontcolor='gray30')
     for (upper, _), (lower, _) in zip(layerLabels, layerLabels[1:]):
         d.edge(upper, lower, style='invis')
 
-    spine = {'confirmRoot', 'importArchive', 'work', 'commitMsg', 'aiOutputs', 'done', 'updateStatus', 'sessionVerify'}
+    spine = {'confirmRoot', 'importArchive', 'work', 'commitMsg', 'aiOutputs', 'done', 'updateStatus',
+             'sessionVerify', 'skillsImprove', 'commitWalk', 'pullListAdd', 'newResumeConfirm'}
 
     # Invisible waypoints, one per rank, far left: the next-TODO loop runs
     # through them as a straight line clear of every other edge.
@@ -175,6 +183,22 @@ def aiUsageWorkflow(
     layer('lyr_close', [
         ('sessionVerify', '/bx-session-verify', read),
     ])
+    layer('lyr_skills', [
+        ('skillsImprove', '/bx-skills-improve', perhaps(write)),
+    ])
+    layer('lyr_commit', [
+        ('commitWalk', '/bx-git-commit-walk', read),
+    ])
+    # The pull list goes into AI-Outputs.org, drawn above; a thin-bordered reference node on
+    # this rank keeps the write edge short (thin border = the same file as above).
+    layer('lyr_pull', [
+        ('pullListAdd', '/bx-git-pull-list-add', write),
+    ], outsides=[
+        ('subjOutputsPull', 'AI-Outputs.org\n(pull list)', {**outside, 'style': 'filled', 'shape': 'note'}),
+    ])
+    layer('lyr_next', [
+        ('newResumeConfirm', '/bx-newResume-confirm\n(after /bx-session-start)', read),
+    ])
 
     # Chain so the this-repo subjects (one group) line up as a straight
     # column. content --> git is a real edge (your git add / commit); the
@@ -194,6 +218,7 @@ def aiUsageWorkflow(
     for leftToRight in [['lyr_loop2', 'loopVia2', 'work'],
                         ['lyr_loop3', 'loopVia3', 'commitMsg'],
                         ['lyr_loop4', 'loopVia4', 'subjOutputs', 'aiOutputs'],
+                        ['lyr_pull', 'subjOutputsPull', 'pullListAdd'],
                         ['subjDevStatus', 'archive']]:
         for left, right in zip(leftToRight, leftToRight[1:]):
             d.edge(left, right, style='invis')
@@ -211,6 +236,17 @@ def aiUsageWorkflow(
     d.edge('aiOutputs', 'done')
     d.edge('done', 'updateStatus', label='  end of session  ', fontsize='10')
     d.edge('updateStatus', 'sessionVerify', label='  before closing  ', fontsize='10')
+    # Close, in its order: verify and skills-improve may change files, which the walk commits;
+    # the pull list needs the commits pushed.
+    d.edge('sessionVerify', 'skillsImprove')
+    d.edge('skillsImprove', 'commitWalk')
+    d.edge('commitWalk', 'pullListAdd', label='  pushed  ', fontsize='10')
+    d.edge('pullListAdd', 'subjOutputsPull', label=' pull list ', fontsize='9', fontcolor='crimson',
+           constraint='false', **writes)
+    # The next host: a new session there reads the pull list (the cycle across machines).
+    d.edge('pullListAdd', 'newResumeConfirm', label='  on the next host  ', fontsize='10')
+    d.edge('subjOutputsPull', 'newResumeConfirm', label=' reads ', fontsize='9', fontcolor='darkgreen',
+           color='darkgreen', style='dotted', penwidth='1.6')
 
     # Loop back for the next TODO, through the left waypoints. Segments are
     # declared top-down (the ranking direction) and drawn with dir='back' /
@@ -240,13 +276,15 @@ def aiUsageWorkflow(
            '<TD STYLE="dashed">dashed border = perhaps</TD>'
            '<TD><FONT COLOR="crimson">red arrow = Claude writes</FONT></TD>'
            '<TD>dashed black arrow = you write</TD></TR>'
-           '<TR><TD COLSPAN="7">right of the main path = this repo;  '
-           'left (grey) = outside this repo, shared across projects</TD></TR>'
+           '<TR><TD COLSPAN="4">right of the main path = this repo;  '
+           'left (grey) = outside this repo, shared across projects</TD>'
+           '<TD COLSPAN="2">thin border = the same file as above</TD>'
+           '<TD><FONT COLOR="darkgreen">dotted green = read on the next host</FONT></TD></TR>'
            '</TABLE>>',
            shape='plaintext', fontsize='10')
     # Anchored under the main path, not the label column, so the legend sits
     # inside the width the content already uses instead of widening the image.
-    d.edge('sessionVerify', 'legend', style='invis')
+    d.edge('newResumeConfirm', 'legend', style='invis')
 
     return d
 
