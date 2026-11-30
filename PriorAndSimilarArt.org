@@ -3,7 +3,8 @@
 #+AUTHOR: Mohsen BANAN
 #+OPTIONS: toc:3
 
-*Anchored in time: surveyed on 2026-10-19.* This is a snapshot of what was publicly described then,
+*Anchored in time: surveyed on 2026-10-19, updated on 2026-11-30* (Claude Code Tasks, Spec Kit, Kiro,
+dev-agent-backlog, AGENTS.md). This is a snapshot of what was publicly described then,
 gathered by web search of READMEs, documentation and blog posts during a Claude Code session. It is
 not exhaustive, and the other tools' features are as their own pages and third-party write-ups describe
 them: none was installed or run for this comparison. The field moves fast, so read every statement
@@ -105,6 +106,9 @@ projects in one shared place.
   it: Ruler, rulesync (several projects share the name), sync-rules (a central repository to many
   projects, selected by glob), agentsync (AGENTS.md as the source, with an optional pre-commit hook),
   Rulix (validation and token budgets; early-stage).
+- By 2026-11 =AGENTS.md= is described as the cross-tool convention (Claude Code, Codex, Cursor, Copilot,
+  Gemini CLI and others read it), and team guides propose one shared root =AGENTS.md= that tool-specific
+  files refer to, with per-directory files for each team.
 - *Overlap*: 1 (central rules, distributed), 7 (one source, many targets). =sync-rules= is the closest
   to aiActivity's templates distribution; agentsync's hook is close to a sync check.
 - *Differs*: agent-neutral by design (Cursor, Copilot, Claude, AGENTS.md); aiActivity is deliberately
@@ -115,7 +119,9 @@ projects in one shared place.
   [[https://cdn.jsdelivr.net/npm/sync-rules@5.11.5/README.md][sync-rules]];
   [[https://github.com/PanisHandsome/ai-rules-sync][agentsync]];
   [[https://forum.cursor.com/t/rulix-ai-rules-manager-with-validation-token-budgets-cursor-claude-code-agents-md/151254][Rulix]];
-  [[https://developertoolkit.ai/en/ecosystem/frameworks/rules-sync/][One Rules Source for Every Agent]].
+  [[https://developertoolkit.ai/en/ecosystem/frameworks/rules-sync/][One Rules Source for Every Agent]];
+  [[https://thepromptshelf.dev/blog/agents-md-team-standards-template-2026/][AGENTS.md team standards]];
+  [[https://alignbase.ai/blogs/shared-agents-md-for-teams/][Shared AGENTS.md for teams]].
 
 ** Memory Banks
 
@@ -138,6 +144,11 @@ projects in one shared place.
   tasks / implement flow); Kiro (an agentic IDE whose /steering files/ hold product, structure and
   tech context); BMAD Method (a multi-agent, agile-team-shaped framework for larger projects); Agent OS
   (described variously as captured standards and workflows, or multi-agent coordination).
+  As of 2026-11: Spec Kit reached 1.0 in August 2026 and was at 1.4.x in November (1.4.0 on 2026-11-10),
+  with community extensions and workflow packages. Kiro's steering files are Markdown in
+  =.kiro/steering/= (committed with the workspace; global ones in =~/.kiro/steering/=), with inclusion
+  modes; Kiro 1.4 (October 2026) added an optional Memory between sessions. A 2026 CVE concerned the
+  trust given to steering files taken from outside templates.
 - *Overlap*: 1, 2, 4. Spec Kit is structurally the closest to aiActivity (an installer, templates and
   slash commands); Kiro's steering files resemble =AI-Activity.org=; their task lists resemble a
   WorkPlan Stage.
@@ -146,7 +157,11 @@ projects in one shared place.
 - Sources: [[https://www.martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html][Understanding Spec-Driven Development]] (martinfowler.com);
   [[https://medium.com/@tim_wang/spec-kit-bmad-and-agent-os-e8536f6bf8a4][Spec Kit, BMAD and Agent OS]];
   [[https://medium.com/@visrow/comprehensive-guide-to-spec-driven-development-kiro-github-spec-kit-and-bmad-method-5d28ff61b9b1][Kiro, Spec Kit and BMAD]];
-  [[https://infoworld.com/article/4171332/four-cutting-edge-tools-for-spec-driven-development.html][Four tools for spec-driven development]] (InfoWorld).
+  [[https://infoworld.com/article/4171332/four-cutting-edge-tools-for-spec-driven-development.html][Four tools for spec-driven development]] (InfoWorld);
+  [[https://github.com/github/spec-kit/releases][Spec Kit releases]];
+  [[https://wavect.io/blog/github-spec-kit-production-guide/][Spec Kit for production teams]];
+  [[https://thepromptshelf.dev/blog/amazon-kiro-ide-complete-guide-2026/][Kiro guide 2026]];
+  [[https://drel.ai/blog/kiro-security-review][Kiro steering-file security review]].
 
 ** Starter Kits and Component Catalogs
 
@@ -178,13 +193,20 @@ projects in one shared place.
 
 - *What*: dev-agent-backlog keeps a =backlog.org= as the human-readable hub (Active, Blocked, Up Next),
   with agents writing progress notes and =:HANDOFF:= entries, shared TODO states in an
-  =org-setup.org=, and design documents as the source of truth. Claude Code's own Tasks are file-based
-  (=~/.claude/tasks=) and can be shared between sessions by an environment variable.
+  =org-setup.org=, and design documents as the source of truth (RFC-style org files under
+  =docs/design/=). It is delivered as a Claude Code plugin (=/backlog:task-start=, =/backlog:task-complete=,
+  a =backlog-resume= skill), written in Emacs Lisp, and its org templates are described as agent-neutral.
+  Claude Code's own Tasks (since v2.1.16, January 2026, replacing the todos) are file-based
+  (=~/.claude/tasks/<list-id>/=) and shared between sessions that set the same =CLAUDE_CODE_TASK_LIST_ID=;
+  each session keeps its own context.
 - *Overlap*: 2, 8. The closest to aiActivity's org-mode WorkPlan practice.
 - *Differs*: per project; no templates tree, activities or hierarchy. Claude Code's Tasks live in the
   user's home directory, not in the repository.
 - Sources: [[https://tomevault.io/tome/farra/dev-agent-backlog][dev-agent-backlog]];
-  [[https://medium.com/@joe.njenga/claude-code-tasks-are-here-new-update-turns-claude-code-todos-to-tasks-a0be00e70847][Claude Code Tasks]].
+  [[https://github.com/farra/dev-agent-backlog][dev-agent-backlog repository]];
+  [[https://medium.com/@joe.njenga/claude-code-tasks-are-here-new-update-turns-claude-code-todos-to-tasks-a0be00e70847][Claude Code Tasks]];
+  [[https://claudefa.st/blog/guide/development/task-management][Claude Code task management]];
+  [[https://paddo.dev/blog/from-beads-to-tasks/][From Beads to Tasks]].
 
 * Summary Table
 
@@ -235,6 +257,9 @@ As far as this survey found:
 
 - Date: 2026-10-19. Method: a handful of web searches (Claude Code distribution and starter kits,
   rules-sync tools, memory banks, spec-driven frameworks, plugins, Copier, org-mode agent backlogs).
+- Updated 2026-11-30 for the EmacsConf26 talk (its slide "The Emerging World of AI Workflow
+  Frameworks"): five searches on Claude Code Tasks, Spec Kit, Kiro, dev-agent-backlog and team use of
+  AGENTS.md. Third-party guides mostly; the Spec Kit release dates are from its releases page.
 - Sources are mostly the projects' own pages and third-party guides, not independent reviews; star
   counts and feature lists conflicted between sources and are not repeated here.
 - Not covered: closed or enterprise tools without public descriptions, IDE-specific memory features

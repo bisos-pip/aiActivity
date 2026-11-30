@@ -219,8 +219,9 @@ session-workflow sections.
   own AI files. In =bxexamples/= until 2026-11-01, then moved to =bxObjects/= with new histories.
   Edit there, then =aiActivityAssemble.cs -i assemblyUpdate --base=<base>= where files were added or
   removed.
-- =PriorAndSimilarArt.org= (this repo, not imported): the survey of similar tools, dated 2026-10-19;
-  re-survey before quoting. Linked from README "Prior and Similar Art".
+- =PriorAndSimilarArt.org= (this repo, not imported): the survey of similar tools, dated 2026-10-19,
+  updated 2026-11-30 for the EmacsConf26 slide "The Emerging World of AI Workflow Frameworks"
+  (that document's AI-WorkPlan 4.2); re-survey before quoting. Linked from README "Prior and Similar Art".
 - The =bx-ai-commands-authorship= skill: in the workflow input,
   =aiTemplates-workFlow/mother/_skills/bx-ai-commands-authorship/= (see above). The procedure for
   editing commands and re-assembling the bases.
